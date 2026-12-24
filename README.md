@@ -9,14 +9,13 @@
 3. Source를 "Deploy from a branch", 브랜치를 `main`, 폴더를 `/ (root)`로 고르고 저장합니다.
 4. 잠시 뒤 `https://jamjam-8310.github.io/Pixeltic-tycoon/`에서 열립니다.
 
-## 지금 되는 것과 안 되는 것
+## 로그인과 랭킹 서버
 
-| 기능 | GitHub Pages |
-|---|---|
-| 게임 플레이, 브라우저 자동 저장, 저장 코드 | 됨 |
-| 회원가입, 로그인, 랭킹 | 별도 서버를 연결해야 함 |
+회원가입, 로그인, 랭킹은 `server` 폴더의 서버가 맡습니다. Render에서 실행하고 데이터는 MongoDB Atlas에 저장합니다.
 
-GitHub Pages는 파일만 보여 주고 데이터를 저장하지 못합니다.
+- `render.yaml`: Render의 Blueprint 설정
+- 환경 변수 `MONGODB_URI`: MongoDB 접속 주소. **Render에만 넣고 이 저장소에는 절대 올리지 마세요.**
+- 환경 변수 `ALLOW_ORIGIN`: 게임을 여는 주소
 
 ## 조작법
 

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: pixeltic-tycoon
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /ping
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: ALLOW_ORIGIN
+        value: https://jamjam-8310.github.io
