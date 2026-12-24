@@ -94,7 +94,7 @@ img{image-rendering:pixelated;display:block}
 <script>
 // ---------- data.js ----------
 // ===== 픽셀틱 타이쿤: 콘텐츠 데이터 =====
-const TS=16, RW=42, RH=32, MW=RW*3, MH=RH*4;
+const TS=16, RW=56, RH=44, MW=RW*3, MH=RH*4;
 // 아이템: id:[이름, 기본가, 분류, 아이콘 모양, 색1, 색2]
 const I={};
 const add=(cat,rows)=>rows.forEach(([id,n,p,ic,a,b])=>I[id]={id,n,p,cat,ic,a,b});
@@ -406,18 +406,18 @@ function building(o){return mk(86,92,p=>{const H=88,wallY=50;
  p.r(35,64,16,24,'#8a5a3a');p.r(37,66,12,22,'#6a3f2a');p.r(46,76,2,2,'#ffd23f');
  for(const x of[12,58]){p.r(x,62,16,13,'#fff');p.r(x+2,64,12,9,'#7ac0ec');p.r(x+3,65,4,3,'#d9f2ff');p.r(x+7,64,1,9,'#fff');p.r(x-1,75,18,3,'#c98a5a');p.r(x+1,73,3,2,'#ff6f90');p.r(x+8,73,3,2,'#ffd23f')}
  for(let i=0;i<9;i++)p.r(7+i*8,50,8,7,i%2?'#fff':o.roof);for(let i=0;i<9;i++)p.r(8+i*8,57,6,1,i%2?'#fff':o.roof);
- p.r(33,36,20,19,'#fff3d9');p.x.drawImage(icon(o.ic),35,37)})}
+ if(o.ic){p.r(33,36,20,19,'#fff3d9');p.x.drawImage(icon(o.ic),35,37)}else{p.r(37,34,12,12,'#fff');p.r(39,36,8,8,'#7ac0ec')}})}
 </script>
 <script>
 // ---------- game.js ----------
 // ===== 상태 · 경제 =====
 const $=s=>document.querySelector(s), R=Math.random, ri=n=>Math.floor(R()*n), clamp=(v,a,b)=>v<a?a:v>b?b:v, SAVEK='pixeltic-tycoon-v1';
-function fresh(){return{v:1,money:30,total:0,all:0,time:95,play:0,x:63*TS,y:42*TS,hp:60,inv:{},seen:{},sk:Object.fromEntries(Object.keys(SKN).map(k=>[k,{l:1,x:0}])),
- tool:Object.fromEntries(Object.keys(TOOLS).map(k=>[k,0])),reg:{3:1,4:1,7:1},plots:Array.from({length:96},()=>null),rows:1,ups:{},crop:'wheat',biz:{},work:{},wlv:{},ranch:{},slots:1,jobs:[],
+function fresh(){return{v:1,money:30,total:0,all:0,time:95,play:0,x:84*TS,y:56*TS,mapv:2,hp:60,inv:{},seen:{},sk:Object.fromEntries(Object.keys(SKN).map(k=>[k,{l:1,x:0}])),
+ tool:Object.fromEntries(Object.keys(TOOLS).map(k=>[k,0])),reg:{3:1,4:1,7:1},plots:Array.from({length:144},()=>null),rows:1,ups:{},crop:'wheat',biz:{},work:{},wlv:{},ranch:{},slots:1,jobs:[],
  st:{},q:0,orders:[],ach:{},pets:{},pet:'',stars:0,eras:0,perk:{},own:STOCKS.map(()=>0),paid:STOCKS.map(()=>0),sp:STOCKS.map(s=>s[1]),mkt:{},day:-1,buff:null,last:Date.now(),set:{sfx:1,mus:1,auto:1,ws:1,rank:1},as:{v:2,on:0,keep:0,cat:Object.fromEntries(Object.keys(CATS).map(k=>[k,1])),lock:{}},medal:0,charm:{},eq:[],bounty:[],ships:[],shipN:1,town:{},tower:0,att:{d:'',n:0}}}
 let S=fresh();
 function merge(o){const f=fresh();if(!o||typeof o!='object')return f;for(const k in f)if(o[k]!==undefined&&o[k]!==null){if(f[k]&&typeof f[k]=='object'&&!Array.isArray(f[k]))f[k]=Object.assign(f[k],o[k]);else if(typeof f[k]==typeof o[k]||f[k]===null)f[k]=o[k]}
- if(o.as&&!o.as.v){f.as.v=2;if(f.as.keep==10)f.as.keep=0}if(!isFinite(f.money))f.money=0;for(const k in f.inv)if(!I[k])delete f.inv[k];f.jobs=f.jobs.filter(j=>RECIPES.some(r=>r.id==j.r));f.orders=f.orders.filter(x=>I[x.it]);f.bounty=f.bounty.filter(b=>MOBS[b.m]);f.ships=f.ships.filter(s=>I[s.it]&&ROUTE[s.r]);f.eq=f.eq.filter(e=>CHARM.some(c=>c.id==e)).slice(0,3);if(!CROPS.some(c=>c.id==f.crop))f.crop='wheat';return f}
+ if(o.as&&!o.as.v){f.as.v=2;if(f.as.keep==10)f.as.keep=0}if(o.mapv!==2){f.x=84*TS;f.y=56*TS;f.mapv=2}while(f.plots.length<144)f.plots.push(null);if(!isFinite(f.money))f.money=0;for(const k in f.inv)if(!I[k])delete f.inv[k];f.jobs=f.jobs.filter(j=>RECIPES.some(r=>r.id==j.r));f.orders=f.orders.filter(x=>I[x.it]);f.bounty=f.bounty.filter(b=>MOBS[b.m]);f.ships=f.ships.filter(s=>I[s.it]&&ROUTE[s.r]);f.eq=f.eq.filter(e=>CHARM.some(c=>c.id==e)).slice(0,3);if(!CROPS.some(c=>c.id==f.crop))f.crop='wheat';return f}
 function fmt(n){n=Math.floor(+n||0);if(n<0)return'-'+fmt(-n);if(n<1e5)return n.toLocaleString('ko-KR');const u=[[1e24,'자'],[1e20,'해'],[1e16,'경'],[1e12,'조'],[1e8,'억'],[1e4,'만']].find(u=>n>=u[0]),v=n/u[0];return(v>=1e4?v.toExponential(2):v>=100?Math.floor(v).toLocaleString('ko-KR'):v>=10?(Math.floor(v*10)/10):(Math.floor(v*100)/100))+u[1]}
 const lv=k=>S.sk[k].l, perk=k=>S.perk[k]||0, petv=k=>{const p=PETS.find(p=>p.id==S.pet);return p&&p.k==k?p.v:0};
 // 마을 발전과 장신구 효과 합계
@@ -442,7 +442,7 @@ const wInc=()=>S.set.ws?Object.keys(WORK).reduce((s,k)=>s+wRate(k)*wAvg(k),0):0;
 const cap=()=>Math.floor(120*1.6**S.tool.pack*(1+bon('cap'))), count=()=>Object.values(S.inv).reduce((a,b)=>a+b,0);
 const maxhp=()=>Math.floor(60*1.5**S.tool.armor*(1+.03*(lv('hunt')-1))*(1+bon('hp')));
 const power=t=>1.9**S.tool[t]*(1+perk('strong')*.2)*(1+bon('pow'))*(t=='bow'?4*(1+.05*(lv('hunt')-1))*(1+petv('hunt')):t=='axe'?(1+.05*(lv('wood')-1))*(1+petv('wood')):(1+.05*(lv('mine')-1))*(1+petv('mine')));
-const speed=()=>78*(1+.06*S.tool.boots)*(1+perk('quick')*.06)*(1+petv('spd'))*(1+bon('spd'));
+const speed=()=>90*(1+.06*S.tool.boots)*(1+perk('quick')*.06)*(1+petv('spd'))*(1+bon('spd'));
 const season=()=>Math.floor(S.time/300/4)%4, hour=()=>(S.time%300)/300*24;
 const growMul=c=>(1+perk('green')*.15)*(1+petv('grow'))*(1+bon('grow'))*(c.se==season()?1.5:1);
 const st=(k,n=1)=>S.st[k]=(S.st[k]||0)+n;
@@ -462,31 +462,34 @@ function nearShop(){const c=CRATES.some(c=>Math.hypot(c.x*TS+8-S.x,c.y*TS+8-S.y)
 const T=new Uint8Array(MW*MH), B=new Uint8Array(MW*MH), TN={grass:0,path:1,water:2,sand:3,snow:4,rock:5,swamp:6,volcano:7,lava:8,soil:9,wood:10,desert:11,forest:12,beach:3,ice:13,moon:14,candy:15,star:16};
 let sd=77;const sr=()=>(sd=(sd*1103515245+12345)&0x7fffffff)/0x7fffffff;
 const id=(x,y)=>y*MW+x, regAt=(x,y)=>Math.floor(clamp(y,0,MH-1)/RH)*3+Math.floor(clamp(x,0,MW-1)/RW);
-const NODEL=[],NAT={},CRATES=[],BUILD=[],SPOTS=[],FX0=45,FY0=71;
+const NODEL=[],NAT={},CRATES=[],BUILD=[],SPOTS=[],LAMPS=[],STREET=[52,60,69,77,85],FX0=60,FY0=98;
 function gen(){for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)T[id(x,y)]=TN[REG[regAt(x,y)].base];
  const el=(t,cx,cy,rx,ry)=>{for(let y=cy-ry-1;y<=cy+ry+1;y++)for(let x=cx-rx-1;x<=cx+rx+1;x++)if(x>=0&&y>=0&&x<MW&&y<MH&&((x-cx)/rx)**2+((y-cy)/ry)**2<1+Math.sin(x*1.7+y*2.3)*.12)T[id(x,y)]=t};
- el(2,11,41,6,4);el(2,31,56,4,3);el(2,10,12,7,4);el(2,33,24,4,3);for(const a of[[8,72,5,3],[26,70,5,3],[12,88,7,3],[33,86,4,4]])el(2,...a);el(2,112,10,5,3);el(3,112,10,1,1);el(8,96,38,5,3);el(8,115,57,6,3);el(8,117,38,3,3);el(2,76,90,5,3);for(const a of[[10,105,5,3],[31,120,5,3],[50,120,5,3],[78,117,4,3],[93,104,5,3],[116,119,6,3]])el(2,...a);
- for(let y=64;y<96;y++)for(let x=84;x<MW;x++)if((x-84)*.42+(y-64)>19+Math.sin(x*.5)*1.6)T[id(x,y)]=2;
- for(let y=70;y<90;y++)for(const x of[98,99,112,113])if(T[id(x,y)]==2&&y<(x<105?86:80))T[id(x,y)]=10;
+ // 물과 용암
+ for(const a of[[13,16,9,5],[44,33,6,4],[149,14,7,4],[15,54,8,5],[41,77,6,4],[11,99,7,4],[37,98,7,4],[16,121,9,4],[44,118,6,5],[70,120,7,4],[13,144,7,4],[41,165,7,4],[67,165,7,4],[104,161,6,4],[124,143,7,4],[155,164,8,4]])el(2,...a);el(3,149,14,2,1);for(const a of[[128,52,7,4],[153,78,8,4],[156,52,5,4]])el(8,...a);
+ for(let y=88;y<132;y++)for(let x=112;x<MW;x++)if((x-112)*.315+(y-88)*.727>19+Math.sin(x*.5)*1.6)T[id(x,y)]=2;
+ for(let y=94;y<122;y++)for(const x of[130,131,148,149])if(T[id(x,y)]==2&&y<(x<140?118:110))T[id(x,y)]=10;
  // 길
- const road=(x,y)=>{const t=T[id(x,y)];if(t!=8)T[id(x,y)]=t==2?10:1};
- for(let x=4;x<MW-4;x++)for(const y of[16,47,67])if(!(y==16&&x<4)){if(y==67&&x>60&&x<66||1)road(x,y)}
- for(let x=4;x<MW-4;x++)road(x,112);for(let y=97;y<MH-4;y++)for(const x of[21,62,63,104])road(x,y);for(let x=43;x<83;x++)road(x,105);
- for(let y=4;y<96;y++)for(const x of[21,62,63,104])if(!(x==104&&y>70)&&!(x>60&&x<65&&y>67))road(x,y);
- for(let x=43;x<83;x++)for(const y of[39,40,54,61])road(x,y);for(let y=41;y<46;y++)for(let x=57;x<70;x++)road(x,y);
- // 건물
- const xs=[43,49,55,66,72,78],put=(b)=>{BUILD.push(b);for(let y=b.y;y<b.y+3;y++)for(let x=b.x;x<b.x+5;x++)B[id(x,y)]=1};
- BLD.forEach((b,i)=>{const p=i<6?[xs[i],36]:[[43,49,72,78][i-6],43];put({id:b[0],n:b[1],x:p[0],y:p[1],o:{roof:b[2],wall:b[3],ic:b[4],top:b[0]=='smith'?'chim':b[0]=='hall'?'clock':''}})});
- const tops=['','chim','','','chim','','tower','wheel','clock','chim','rocket','clock','chim','wheel','tower','clock'];BIZ.forEach((b,i)=>put({biz:i,n:b.n,x:i<12?xs[i%6]:xs[[0,1,4,5][i-12]],y:i<6?50:i<12?57:101,o:{roof:b.roof,wall:b.wall,ic:b.ic,top:tops[i]}}));
- for(let y=44;y<46;y++)for(let x=62;x<65;x++)B[id(x,y)]=1;put({id:'guild',n:'사냥 길드',x:24,y:50,o:{roof:'#7a2f3a',wall:'#e8d8c0',ic:'antler',top:'chim'}});put({id:'ship',n:'무역항',x:88,y:70,o:{roof:'#2f6f9a',wall:'#e6f4ff',ic:'map',top:'tower'}});put({id:'home',n:'우리 집',x:45,y:63,o:{roof:'#e8505b',wall:'#ffe9cf',ic:'heart',top:'chim'}});
- for(let y=0;y<8;y++)for(let x=0;x<12;x++)T[id(FX0+x,FY0+y)]=9;
- [[21,18],[62,18],[104,18],[21,49],[61,42],[104,49],[21,69],[58,69],[104,68],[20,110],[60,110],[106,110]].forEach(([x,y],i)=>{CRATES.push({x,y});B[id(x,y)]=1;if(T[id(x,y)]==2||T[id(x,y)]==8)T[id(x,y)]=1});
+ const road=(x,y)=>{const t=T[id(x,y)];if(t!=8)T[id(x,y)]=t==2||t==10?10:1},hr=(y,a=4,b=MW-4)=>{for(let x=a;x<b;x++)road(x,y)},vr=(x,a,b)=>{for(let y=a;y<b;y++)road(x,y)};
+ hr(22);hr(23);hr(60);hr(94);hr(95);hr(154);vr(28,4,MH-4);vr(29,4,MH-4);vr(139,4,99);vr(140,4,99);vr(139,134,MH-4);vr(140,134,MH-4);for(const x of[83,84,85])vr(x,4,96);vr(79,96,MH-4);vr(80,96,MH-4);
+ for(const y of STREET){hr(y,57,111);hr(y+1,57,111)}for(let y=54;y<65;y++)for(let x=77;x<93;x++)road(x,y);hr(141,57,111);hr(142,57,111);
+ // 건물: 가게, 사업, 주민의 집
+ const X8=[60,66,72,78,87,93,99,105],put=b=>{BUILD.push(b);for(let y=b.y;y<b.y+3;y++)for(let x=b.x;x<b.x+5;x++)B[id(x,y)]=1};
+ BLD.forEach((b,i)=>{const p=i<6?[X8[i+1],49]:[X8[[1,2,5,6][i-6]],57];put({id:b[0],n:b[1],x:p[0],y:p[1],o:{roof:b[2],wall:b[3],ic:b[4],top:b[0]=='smith'?'chim':b[0]=='hall'?'clock':''}})});
+ const tops=['','chim','','','chim','','tower','wheel','clock','chim','rocket','clock','chim','wheel','tower','clock'];BIZ.forEach((b,i)=>put({biz:i,n:b.n,x:i<8?X8[i]:i<12?X8[i-6]:X8[[0,1,5,6][i-12]],y:i<8?66:i<12?74:138,o:{roof:b.roof,wall:b.wall,ic:b.ic,top:tops[i]}}));
+ const HC=[['#c8553d','#fff0dc'],['#4f7cac','#f4f0e6'],['#6a994e','#fff6e0'],['#b56576','#ffeef0'],['#e09f3e','#fff8e8'],['#5e548e','#efeaff']];
+ [[7,74],[0,74],[1,74],[6,74],[3,82],[4,82],[2,82],[5,82],[0,57],[7,57],[1,82],[6,82],[0,49],[7,49],[0,82],[7,82]].forEach(([c,y],i)=>put({house:i+1,need:4+i*7,n:'주민의 집',x:X8[c],y,o:{roof:HC[i%6][0],wall:HC[i%6][1],top:i%3==1?'chim':''}}));
+ put({id:'guild',n:'사냥 길드',x:33,y:64,o:{roof:'#7a2f3a',wall:'#e8d8c0',ic:'antler',top:'chim'}});put({id:'ship',n:'무역항',x:118,y:98,o:{roof:'#2f6f9a',wall:'#e6f4ff',ic:'map',top:'tower'}});put({id:'home',n:'우리 집',x:60,y:90,o:{roof:'#e8505b',wall:'#ffe9cf',ic:'heart',top:'chim'}});
+ for(let y=0;y<12;y++)for(let x=0;x<12;x++)T[id(FX0+x,FY0+y)]=9;
+ [[31,25],[87,25],[142,25],[31,62],[80,57],[142,62],[25,97],[82,97],[142,97],[31,156],[82,156],[142,156]].forEach(([x,y])=>{CRATES.push({x,y});B[id(x,y)]=1;if(T[id(x,y)]==2||T[id(x,y)]==8)T[id(x,y)]=1});
+ for(let x=83;x<86;x++)for(let y=61;y<63;y++)B[id(x,y)]=1;
+ for(const y of STREET)for(const x of[65,71,77,92,98,104])LAMPS.push([x*TS+8,(y+2)*TS]);for(const[x,y]of[[77,55],[92,55],[77,64],[92,64]])LAMPS.push([x*TS+8,y*TS+8]);
  // 채집물
- REG.forEach((r,i)=>{const ox=i%3*RW,oy=Math.floor(i/3)*RH;for(const k in r.nodes)for(let n=0,tr=0;n<r.nodes[k]&&tr<900;tr++){const x=ox+2+Math.floor(sr()*(RW-4)),y=oy+2+Math.floor(sr()*(RH-4)),t=T[id(x,y)];
-  if([1,2,8,9,10].includes(t)||B[id(x,y)]||NAT[id(x,y)]||NAT[id(x-1,y)]||NAT[id(x+1,y)])continue;if(i==4&&y<62&&y>33)continue;if(i==7&&x>42&&x<83&&y>62&&y<87)continue;
+ REG.forEach((r,i)=>{const ox=i%3*RW,oy=Math.floor(i/3)*RH;for(const k in r.nodes)for(let n=0,tr=0;n<Math.round(r.nodes[k]*1.6)&&tr<1500;tr++){const x=ox+2+Math.floor(sr()*(RW-4)),y=oy+2+Math.floor(sr()*(RH-4)),t=T[id(x,y)];
+  if([1,2,8,9,10].includes(t)||B[id(x,y)]||NAT[id(x,y)]||NAT[id(x-1,y)]||NAT[id(x+1,y)])continue;if(i==4&&y>46)continue;if(i==7&&x>57&&x<109&&y<124)continue;
   let bad=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(B[id(x+a,y+b)]||T[id(x+a,y+b)]==1)bad=1;if(bad)continue;const d=NODES[k];const nd={k,t:d[0],x,y,hp:d[2],mx:d[2],dead:0,sh:0};NODEL.push(nd);NAT[id(x,y)]=nd;n++}
-  if(r.fish){const c=[];for(let y=oy+1;y<oy+RH-1;y++)for(let x=ox+1;x<ox+RW-1;x++){const w=T[id(x,y)];if(w!=2&&w!=8)continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const q=T[id(x+a,y+b)];return q!=2&&q!=8&&!NAT[id(x+a,y+b)]}))c.push([x,y])}
-   for(let n=0;n<7&&c.length;n++){const[x,y]=c.splice(Math.floor(sr()*c.length),1)[0];if(SPOTS.every(s=>Math.hypot(s.x-x,s.y-y)>3))SPOTS.push({x,y,r:i})}}})}
+  if(r.fish){const c=[];for(let y=oy+1;y<oy+RH-1;y++)for(let x=ox+1;x<ox+RW-1;x++){const w=T[id(x,y)];if(w!=2&&w!=8)continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const q=T[id(x+a,y+b)];return q!=2&&q!=8&&!(i==2&&q==3)&&!NAT[id(x+a,y+b)]}))c.push([x,y])}
+   for(let n=0;n<11&&c.length;n++){const[x,y]=c.splice(Math.floor(sr()*c.length),1)[0];if(SPOTS.every(s=>Math.hypot(s.x-x,s.y-y)>3))SPOTS.push({x,y,r:i})}}})}
 gen();
 function solid(x,y){if(x<1||y<1||x>=MW-1||y>=MH-1)return 1;const i=id(x,y);if(B[i]||T[i]==2||T[i]==8||!S.reg[regAt(x,y)])return 1;const n=NAT[i];return n&&!n.dead?1:0}
 // 바닥 그림
@@ -499,16 +502,18 @@ function drawGround(){const s=season();if(gSea==s&&ground)return;gSea=s;ground=g
   const r=sr();if((t==0||t==12)&&r<.16){x.fillStyle=shadeHex(p[1],-.18);const a=X+3+Math.floor(sr()*8),b=Y+4+Math.floor(sr()*8);x.fillRect(a,b,1,3);x.fillRect(a+2,b-1,1,4);x.fillRect(a+4,b,1,3);if(r<.05&&s<2){x.fillStyle=['#fff','#ff8ab0','#ffe14d','#c89aff'][i%4];x.fillRect(a+1,b-3,3,3);x.fillStyle='#ffb02e';x.fillRect(a+2,b-2,1,1)}}
   else if(t==1&&r<.2||t==5&&r<.3){x.fillStyle=shadeHex(p[1],-.15);x.fillRect(X+4,Y+6,3,2);x.fillRect(X+10,Y+11,2,1)}else if(t==7&&r<.2){x.fillStyle='#c8442a';x.fillRect(X+3,Y+8,5,1);x.fillRect(X+7,Y+7,4,1)}else if(t==14&&r<.22){x.fillStyle=['#7affc0','#b8a0ff','#8ad0ff'][i%3];x.fillRect(X+4,Y+7,4,2);x.fillRect(X+5,Y+9,2,3)}else if(t==15&&r<.35){for(let k=0;k<3;k++){x.fillStyle=['#fff','#ff6a9a','#7ae0c0','#ffe45c'][(i+j+k)%4];x.fillRect(X+2+k*5,Y+3+(k*7+i*3)%10,3,1)}}else if(t==16&&r<.35){x.fillStyle=r<.08?'#ffe45c':'#c8b8ff';x.fillRect(X+6,Y+6,r<.08?3:1,r<.08?3:1);x.fillRect(X+12,Y+2,1,1)}else if(t==6&&r<.2){x.fillStyle='#4f7a6a';x.fillRect(X+3,Y+5,8,4)}
   const wet=t==2||t==8;[[0,-1,0,0,16,3],[0,1,0,14,16,2],[-1,0,0,0,2,16],[1,0,14,0,2,16]].forEach(([a,b,q,w,e,f])=>{const u=j+b<0||j+b>=MH||i+a<0||i+a>=MW?t:T[id(i+a,j+b)];if(u==t)return;if(wet&&u!=10&&u!=2&&u!=8){x.fillStyle=b==-1?(t==8?'#8a2a20':'#2a6fa8'):(t==8?'#ffd84d':'#c8efff');x.fillRect(X+q,Y+w,e,f)}else if(!wet&&t==1&&u!=2&&u!=8){x.fillStyle='#b98f58';x.fillRect(X+q,Y+w,Math.min(e,f==16?1:16),Math.min(f,f==16?16:1))}})}
- THUMB.length=0;REG.forEach((_,i)=>{const c=cv(126,96),q=c.getContext('2d');q.drawImage(ground,i%3*RW*TS,Math.floor(i/3)*RH*TS,RW*TS,RH*TS,0,0,126,96);NODEL.forEach(n=>{if(regAt(n.x,n.y)==i){q.fillStyle=n.t=='tree'?'#2f7a3a':'#6d6a80';q.fillRect((n.x%RW)*3,(n.y%RH)*3-2,3,4)}});THUMB.push(c.toDataURL())})}
+ THUMB.length=0;REG.forEach((_,i)=>{const c=cv(168,132),q=c.getContext('2d');q.drawImage(ground,i%3*RW*TS,Math.floor(i/3)*RH*TS,RW*TS,RH*TS,0,0,168,132);NODEL.forEach(n=>{if(regAt(n.x,n.y)==i){q.fillStyle=n.t=='tree'?'#2f7a3a':'#6d6a80';q.fillRect((n.x%RW)*3,(n.y%RH)*3-2,3,4)}});THUMB.push(c.toDataURL())})}
 const THUMB=[];
 
 // ===== 개체 =====
 let mobs=[],shots=[],fx=[],floats=[],chests=[],cows=[],folk=[],P={dir:0,fr:0,flip:0,path:null,tgt:null,cd:0,mv:[0,0],inv:0,act:0},fish=null,weather='맑음',wT=40,evT=100,cam={x:0,y:0};
 function regionSpot(i,far){for(let t=0;t<60;t++){const x=i%3*RW+2+ri(RW-4),y=Math.floor(i/3)*RH+2+ri(RH-4);if(!solid(x,y)&&T[id(x,y)]!=9&&(!far||Math.hypot(x*TS-S.x,y*TS-S.y)>150))return[x*TS+8,y*TS+8]}return null}
-function spawnMobs(){REG.forEach((r,i)=>{if(!S.reg[i])return;for(const k in r.mobs){const have=mobs.filter(m=>m.k==k&&m.r==i).length;if(have<r.mobs[k]&&(!MOBS[k][6]||R()<.02||spawnMobs.first)){const p=regionSpot(i,1);if(p)mobs.push({k,r:i,x:p[0],y:p[1],hp:MOBS[k][1],mx:MOBS[k][1],vx:0,vy:0,t:0,cd:0,ag:0,hit:0,fl:0})}}})}
-function syncCows(){cows=[];RANCH.forEach(r=>{const o=S.ranch[r.id];if(o)for(let i=0;i<Math.min(o.n,4);i++)cows.push({k:r.id,x:(64+R()*16)*TS,y:(71+R()*12)*TS,vx:0,vy:0,t:R()*3,fl:0})})}
-function syncFolk(){folk=[];const n=Math.min(12,3+Math.floor(bizN()/8));for(let i=0;i<n;i++)folk.push({o:FOLK[i%6],x:(44+R()*38)*TS,y:[40,47,54,61][ri(4)]*TS+8,d:R()<.5?1:-1,t:R()*8,s:18+R()*14});
- const at={farm:[52,69],wood:[24,44],mine:[60,20],fish:[100,72],hunt:[18,50]};for(const k in WORK)for(let i=0;i<Math.min(S.work[k]||0,3);i++)folk.push({o:WFOLK[k],x:(at[k][0]+i*2)*TS,y:at[k][1]*TS+8,d:1,t:R()*4,s:12,w:k,hx:at[k][0]*TS})}
+function spawnMobs(){REG.forEach((r,i)=>{if(!S.reg[i])return;for(const k in r.mobs){const have=mobs.filter(m=>m.k==k&&m.r==i).length;if(have<(MOBS[k][6]?1:Math.round(r.mobs[k]*1.5))&&(!MOBS[k][6]||R()<.02||spawnMobs.first)){const p=regionSpot(i,1);if(p)mobs.push({k,r:i,x:p[0],y:p[1],hp:MOBS[k][1],mx:MOBS[k][1],vx:0,vy:0,t:0,cd:0,ag:0,hit:0,fl:0})}}})}
+const grow=()=>bizN()+Object.values(S.town).reduce((a,b)=>a+b,0)*3, houseLv=b=>grow()>=b.need+130?2:grow()>=b.need?1:0;
+const popu=()=>12+grow()*4+BUILD.reduce((s,b)=>s+(b.house?houseLv(b)*(houseLv(b)==2?60:9):0),0);
+function syncCows(){cows=[];RANCH.forEach(r=>{const o=S.ranch[r.id];if(o)for(let i=0;i<Math.min(o.n,7);i++)cows.push({k:r.id,x:(85+R()*19)*TS,y:(100+R()*19)*TS,vx:0,vy:0,t:R()*3,fl:0})})}
+function syncFolk(){folk=[];const n=Math.min(34,5+Math.floor(grow()/5));for(let i=0;i<n;i++)folk.push({o:FOLK[i%6],x:(58+R()*50)*TS,y:(STREET[ri(5)]+R())*TS+8,d:R()<.5?1:-1,t:R()*8,s:18+R()*14});
+ const at={farm:[62,96],wood:[33,57],mine:[76,26],fish:[133,97],hunt:[20,63]};for(const k in WORK)for(let i=0;i<Math.min(S.work[k]||0,3);i++)folk.push({o:WFOLK[k],x:(at[k][0]+i*2)*TS,y:at[k][1]*TS+8,d:1,t:R()*4,s:12,w:k,hx:at[k][0]*TS})}
 function float(t,x,y,c='#fff',ic){floats.push({t,x,y,c,ic,l:1.3})}
 function burst(x,y,c,n=7){for(let i=0;i<n;i++)fx.push({x,y,vx:(R()-.5)*90,vy:-R()*90-20,c,l:.6,s:1+ri(3)})}
 
@@ -523,7 +528,7 @@ const alive=t=>t&&(t.type=='mob'?mobs.includes(t.o):t.type=='node'?!t.o.dead:t.t
 function plotAt(x,y){const a=x-FX0,b=y-FY0;return a>=0&&a<12&&b>=0&&b<S.rows?b*12+a:-1}
 function plotJob(i){const p=S.plots[i];if(!p)return S.money>=CROPS.find(c=>c.id==S.crop).seed?'심기':'';if(p.g>=1)return'수확';if(!p.w)return'물주기';return''}
 function nearest(){let b=null,bd=1e9;const tr=(type,o,w=1,ad=0)=>{const t={type,o},d=tdist(t);if(d<=reach(t)&&d*w+ad<bd){bd=d*w+ad;b=t}};
- chests.forEach(c=>tr('chest',c,.2));mobs.forEach(m=>tr('mob',m,m.ag?.12:.45));NODEL.forEach(n=>{if(!n.dead&&Math.abs(n.x*TS-S.x)<40)tr('node',n)});SPOTS.forEach(s=>S.reg[s.r]&&tr('spot',s));CRATES.forEach(c=>tr('crate',c));BUILD.forEach(c=>tr('build',c,1,2));
+ chests.forEach(c=>tr('chest',c,.2));mobs.forEach(m=>tr('mob',m,m.ag?.12:.45));NODEL.forEach(n=>{if(!n.dead&&Math.abs(n.x*TS-S.x)<40)tr('node',n)});SPOTS.forEach(s=>S.reg[s.r]&&tr('spot',s));CRATES.forEach(c=>tr('crate',c));BUILD.forEach(c=>c.house||tr('build',c,1,2));
  const px=Math.floor(S.x/TS),py=Math.floor(S.y/TS);for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const i=plotAt(px+a,py+c);if(i>=0&&plotJob(i))tr('plot',{x:px+a,y:py+c,i},.5)}return b}
 const verb=t=>!t?'행동':t.type=='mob'?'사냥':t.type=='node'?(t.o.t=='tree'?'벌목':'채광'):t.type=='spot'?'낚시':t.type=='crate'?'판매':t.type=='chest'?'열기':t.type=='plot'?plotJob(t.o.i)||'밭':t.o.biz>=0?(S.biz[t.o.biz]?'사업':'개업'):t.o.id=='home'?'휴식':'입장';
 const tname=t=>t.type=='mob'?MOBS[t.o.k][0]:t.type=='node'?NODES[t.o.k][3]:t.type=='spot'?'낚시터':t.type=='crate'?'출하 상자':t.type=='chest'?'보물 상자':t.type=='plot'?'':t.o.n;
@@ -550,7 +555,7 @@ function fishPress(){if(fish.ph=='wait'){fish=null;P.tgt=null;toast('너무 빨�
 // ===== 매 프레임 =====
 function moveBody(o,dx,dy,r=5){const f=(x,y)=>solid(Math.floor((x-r)/TS),Math.floor((y-3)/TS))||solid(Math.floor((x+r)/TS),Math.floor((y-3)/TS))||solid(Math.floor((x-r)/TS),Math.floor((y+3)/TS))||solid(Math.floor((x+r)/TS),Math.floor((y+3)/TS));let m=0;const st=f(o.x,o.y),ok=(x,y)=>!f(x,y)||st&&!solid(Math.floor(x/TS),Math.floor(y/TS));if(ok(o.x+dx,o.y)){o.x+=dx;m=1}if(ok(o.x,o.y+dy)){o.y+=dy;m=1}return m}
 // 막힌 칸 안에 끼면 가장 가까운 빈 칸으로 꺼냄
-function unstick(){const x=Math.floor(S.x/TS),y=Math.floor(S.y/TS);if(isFinite(x+y)&&!solid(x,y))return;let b=null,bd=1e9;if(isFinite(x+y))for(let j=y-12;j<=y+12;j++)for(let i=x-12;i<=x+12;i++){const d=Math.hypot(i-x,j-y);if(d<bd&&!solid(i,j)){bd=d;b=[i,j]}}b=b||[63,42];S.x=b[0]*TS+8;S.y=b[1]*TS+8;P.path=null}
+function unstick(){const x=Math.floor(S.x/TS),y=Math.floor(S.y/TS);if(isFinite(x+y)&&!solid(x,y))return;let b=null,bd=1e9;if(isFinite(x+y))for(let j=y-12;j<=y+12;j++)for(let i=x-12;i<=x+12;i++){const d=Math.hypot(i-x,j-y);if(d<bd&&!solid(i,j)){bd=d;b=[i,j]}}b=b||[84,56];S.x=b[0]*TS+8;S.y=b[1]*TS+8;P.path=null}
 const keys={};let joy=null,held=false,lockT=0;
 function update(dt){S.time+=dt;S.play+=dt;P.cd-=dt;P.act-=dt;P.inv-=dt;unstick();
  let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(joy){mx=joy.x;my=joy.y}
@@ -574,12 +579,12 @@ function update(dt){S.time+=dt;S.play+=dt;P.cd-=dt;P.act-=dt;P.inv-=dt;unstick()
   const nx=m.x+m.vx*dt;if(regAt(Math.floor(nx/TS),Math.floor((m.y+m.vy*dt)/TS))==m.r){if(!moveBody(m,m.vx*dt,m.vy*dt,5))m.t=0}else{m.vx*=-1;m.vy*=-1}if(Math.abs(m.vx)>2)m.fl=m.vx<0;m.an=(m.an||0)+dt*(Math.hypot(m.vx,m.vy)>3?7:2)}
  const tw=mobs.find(m=>m.tw);if(tw&&(tw.life<=0||regAt(Math.floor(S.x/TS),Math.floor(S.y/TS))!=tw.r))towerFail(tw.life<=0?'시간이 다 됐어요.':'지역을 벗어났어요.');
  shots=shots.filter(s=>{s.l-=dt;const d=Math.hypot(s.m.x-s.x,s.m.y-8-s.y);if(d<9){if(mobs.includes(s.m))hitMob(s.m,power('bow')*(.9+R()*.2));return false}s.a=Math.atan2(s.m.y-8-s.y,s.m.x-s.x);s.x+=Math.cos(s.a)*300*dt;s.y+=Math.sin(s.a)*300*dt;return s.l>0});
- cows.forEach(c=>{c.t-=dt;if(c.t<0){c.t=1+R()*4;const a=R()*7,s=R()<.6||c.k=='bee'?0:10;c.vx=Math.cos(a)*s;c.vy=Math.sin(a)*s}c.x=clamp(c.x+c.vx*dt,63*TS,81*TS);c.y=clamp(c.y+c.vy*dt,71*TS,84*TS);if(c.vx)c.fl=c.vx<0;c.an=(c.an||0)+dt*(c.vx?6:1.5)});
- folk.forEach(f=>{f.t-=dt;if(f.t<0){f.t=2+R()*6;f.d=[-1,0,1][ri(3)]}if(f.w){f.x=clamp(f.x+f.d*f.s*dt,f.hx-30,f.hx+60)}else f.x=clamp(f.x+f.d*f.s*dt,43*TS,83*TS)});
+ cows.forEach(c=>{c.t-=dt;if(c.t<0){c.t=1+R()*4;const a=R()*7,s=R()<.6||c.k=='bee'?0:10;c.vx=Math.cos(a)*s;c.vy=Math.sin(a)*s}c.x=clamp(c.x+c.vx*dt,84*TS,105*TS);c.y=clamp(c.y+c.vy*dt,99.5*TS,120*TS);if(c.vx)c.fl=c.vx<0;c.an=(c.an||0)+dt*(c.vx?6:1.5)});
+ folk.forEach(f=>{f.t-=dt;if(f.t<0){f.t=2+R()*6;f.d=[-1,0,1][ri(3)]}if(f.w){f.x=clamp(f.x+f.d*f.s*dt,f.hx-30,f.hx+60)}else f.x=clamp(f.x+f.d*f.s*dt,57*TS,110*TS)});
  fx=fx.filter(p=>{p.l-=dt;p.vy+=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;return p.l>0});floats=floats.filter(f=>{f.l-=dt;f.y-=16*dt;return f.l>0});
  S.hp=Math.min(maxhp(),S.hp+maxhp()*.015*dt)}
 let shake=0;
-function faint(){const l=Math.floor(S.money*.03);S.money-=l;S.hp=maxhp();S.x=63*TS;S.y=42*TS;P.tgt=P.path=null;fish=null;mobs=mobs.filter(m=>!m.tw);mobs.forEach(m=>m.ag=0);toast('기절해서 마을로 옮겨졌어요.'+(l?' 치료비 '+fmt(l)+' 골드.':''));sfx('no')}
+function faint(){const l=Math.floor(S.money*.03);S.money-=l;S.hp=maxhp();S.x=84*TS;S.y=56*TS;P.tgt=P.path=null;fish=null;mobs=mobs.filter(m=>!m.tw);mobs.forEach(m=>m.ag=0);toast('기절해서 마을로 옮겨졌어요.'+(l?' 치료비 '+fmt(l)+' 골드.':''));sfx('no')}
 function towerFail(t){mobs=mobs.filter(m=>!m.tw);P.tgt=null;toast('도전 실패. '+t);sfx('no')}
 function towerGo(){const L=S.tower+1,k=TOWERM[(L-1)%TOWERM.length],rg=regAt(Math.floor(S.x/TS),Math.floor(S.y/TS));let p=null;for(let i=0;i<200&&!p;i++){const a=R()*7,d=70+R()*50,x=S.x+Math.cos(a)*d,y=S.y+Math.sin(a)*d,tx=Math.floor(x/TS),ty=Math.floor(y/TS);if(!solid(tx,ty)&&regAt(tx,ty)==rg)p=[tx*TS+8,ty*TS+8]}if(!p)return toast('여기는 너무 좁아요. 넓은 곳에서 도전하세요.');mobs=mobs.filter(m=>!m.tw);S.hp=maxhp();const hp=120*1.42**L,m={k,r:rg,x:p[0],y:p[1],hp,mx:hp,dm:7*1.2**L,tw:L,life:60,vx:0,vy:0,t:0,cd:1.5,ag:9,hit:0,fl:0};mobs.push(m);setTgt({type:'mob',o:m});toast(`도전의 탑 ${L}층! 60초 안에 쓰러뜨리세요.`,null,1);sfx('up')}
 const mobVal=k=>MOBS[k][5].reduce((s,[i,c])=>s+I[i].p*c,0);
@@ -604,7 +609,7 @@ function tick(dt=1){earn(bizInc()*dt);for(const k in WORK){const a=wRate(k)*dt;l
  if(R()<.5||mobs.length<8)spawnMobs()}
 const hist=STOCKS.map(s=>[s[1]]);
 function claimQ(){const q=Q[S.q];if(!q||cnt(q[1])<q[2])return;S.q++;earn(q[3]);toast('퀘스트 보상 +'+fmt(q[3])+' 골드','coin',1);sfx('up')}
-const GO={field:[51,72],market:[45,39],forest:[24,46],smith:[51,39],biz:[68,39],hall:[57,39],beach:[104,70],craft:[80,39],ranch:[51,46],work:[45,46],mine:[63,18],swamp:[21,72],snow:[21,18],desert:[104,18],volcano:[104,48],moon:[21,108],candy:[62,108],star:[104,108],guild:[26,54],port:[90,74]};
+const door=k=>{const b=BUILD.find(b=>b.id==k);return[b.x+2,b.y+3]},GO={field:[66,99],forest:[29,62],beach:[139,96],mine:[84,25],swamp:[29,97],snow:[29,25],desert:[139,25],volcano:[139,62],moon:[29,152],candy:[80,152],star:[139,152],port:door('ship'),guild:door('guild')};for(const k of['market','smith','biz','hall','craft','ranch','work'])GO[k]=door(k);
 
 // 저장
 function offline(){const cur=Date.now(),s=clamp((cur-S.last)/1000,0,(8+perk('sleep')*4)*3600);S.last=cur;if(s<60)return null;const g=(bizInc()+wInc())*s*.5;earn(g);S.jobs.forEach(j=>j.t-=s);S.ships.forEach(x=>x.t-=s);for(let i=0;i<S.rows*12;i++){const p=S.plots[i];if(p&&p.g<1){const c=CROPS.find(c=>c.id==p.c);p.g=Math.min(1,p.g+s/c.g*(p.w?1:.4))}}RANCH.forEach(r=>{const o=S.ranch[r.id];if(o)o.p=Math.min(o.n*12,o.p+o.n*s/r.t)});return{s,g}}
@@ -632,7 +637,9 @@ addEventListener('resize',resize);resize();
 const shC={};function shadow(x,y,w){const k=w|0;const c=shC[k]||(shC[k]=mk(k*2+2,Math.ceil(k*.7)+2,p=>p.e(k+1,k*.35+1,k,k*.35,'#2a1733'),{raw:1}));X.globalAlpha=.25;X.drawImage(c,Math.round(x-k-1),Math.round(y-k*.35-1));X.globalAlpha=1}
 function spr(c,x,y,flip,white){x=Math.round(x);y=Math.round(y);if(flip){X.save();X.translate(x,0);X.scale(-1,1);X.drawImage(c,-Math.floor(c.width/2),y-c.height);X.restore()}else X.drawImage(c,x-Math.floor(c.width/2),y-c.height);if(white){X.globalAlpha=.55;X.globalCompositeOperation='lighter';X.drawImage(c,x-Math.floor(c.width/2),y-c.height);X.globalCompositeOperation='source-over';X.globalAlpha=1}}
 function txt(s,x,y,c='#fff',al='center'){X.font=labelF;X.textAlign=al;x=Math.round(x);y=Math.round(y);X.fillStyle='#2a1733';for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])X.fillText(s,x+a,y+b);X.fillStyle=c;X.fillText(s,x,y)}
-const bs={};const bspr=b=>{const k=b.id||'z'+b.biz;return bs[k]||(bs[k]=building(b.o))};
+const bs={};const bspr=b=>{const l=b.house?houseLv(b):0,k=b.id||(b.house?'h'+b.house+l:'z'+b.biz);return bs[k]||(bs[k]=building(l==2?{...b.o,top:'tower'}:b.o))};
+const yard=mk(82,44,p=>{p.r(1,16,80,27,'#6fb84a');for(let i=0;i<9;i++){p.r(3+i*9,12,3,10,'#fff');p.r(3+i*9,38,3,6,'#fff')}p.r(1,16,80,2,'#fff');p.r(1,41,80,2,'#fff');for(let i=0;i<14;i++)p.c(9+(i*17)%66,24+(i*7)%13,1.8,['#ff6f90','#ffe14d','#fff','#c89aff'][i%4]);p.c(41,18,9,'#3f8f3f');p.c(37,14,6,'#5ab04f')});
+const lamp=mk(14,34,p=>{p.r(6,9,2,23,'#4a4058');p.r(4,31,6,2,'#4a4058');p.r(3,3,8,7,'#ffe27a');p.r(2,1,10,2,'#4a4058')});
 const lot=mk(82,50,p=>{p.r(1,20,80,29,'#d3aa70');for(let i=0;i<9;i++)p.r(2+i*9.4,14,3,14,'#a8693a');p.r(1,18,80,3,'#c98a50');p.r(30,2,24,16,'#fff3d9');p.r(40,18,4,14,'#a8693a')});
 const crate=mk(24,22,p=>{p.r(2,7,20,13,'#c98a50');p.r(2,7,20,3,'#e0a868');p.r(2,14,20,2,'#a8693a');p.r(4,8,2,12,'#a8693a');p.r(18,8,2,12,'#a8693a');p.x.drawImage(icon('coin'),4,-1)}),chest=mk(22,18,p=>{p.r(2,4,18,12,'#c8442a');p.r(2,8,18,2,'#ffd23f');p.r(9,7,4,5,'#ffd23f');p.r(2,3,18,2,'#e8705a')});
 const fount=mk(52,44,p=>{p.e(26,32,24,10,'#c8c0d0');p.e(26,31,20,7,'#5ab4ea');p.r(23,12,6,20,'#c8c0d0');p.e(26,13,11,4,'#ddd6e4');p.e(26,12,8,2.6,'#8ad0f5');p.r(25,3,2,9,'#d9f2ff')});
@@ -642,12 +649,12 @@ function draw(now){const cx=clamp(S.x-VW/2,0,Math.max(0,MW*TS-VW)),cy=clamp(S.y-
  // 물결
  for(let y=Math.floor(oy/TS);y<=(oy+VH)/TS;y++)for(let x=Math.floor(ox/TS);x<=(ox+VW)/TS;x++){if(x<0||y<0||x>=MW||y>=MH)continue;const w=T[id(x,y)];if((w==2||w==8)&&(x*7+y*13)%5==0){const a=Math.floor(t*2+x+y)%4;X.fillStyle=w==2?'#bfe9ff':'#ffe14d';X.fillRect(x*TS+3+a*2,y*TS+7,6-a,1)}}
  // 밭
- for(let i=0;i<96;i++){const x=(FX0+i%12)*TS,y=(FY0+Math.floor(i/12))*TS;if(!vis(x,y))continue;if(i>=S.rows*12){X.fillStyle='rgba(90,140,60,.55)';X.fillRect(x,y,TS,TS);continue}const p=S.plots[i];if(p){if(p.w){X.fillStyle='rgba(50,25,50,.32)';X.fillRect(x+1,y+1,15,15)}D.push([y+14,()=>{spr(plant(p),x+8,y+16+(p.g>=1?Math.round(Math.sin(t*4+i)):0));if(!p.w&&p.g<1&&Math.floor(t*2)%2){X.fillStyle='#5ab4ff';X.fillRect(x+12,y+1,2,3)}}])}}
- for(let x=62;x<=82;x++)for(const y of[70,85])if(vis(x*TS,y*TS)){X.fillStyle='#8a5a3a';X.fillRect(x*TS,y*TS+6,TS,2);X.fillRect(x*TS+6,y*TS,3,12);X.fillStyle='#d9a066';X.fillRect(x*TS,y*TS+4,TS,2)}
+ for(let i=0;i<144;i++){const x=(FX0+i%12)*TS,y=(FY0+Math.floor(i/12))*TS;if(!vis(x,y))continue;if(i>=S.rows*12){X.fillStyle='rgba(90,140,60,.55)';X.fillRect(x,y,TS,TS);continue}const p=S.plots[i];if(p){if(p.w){X.fillStyle='rgba(50,25,50,.32)';X.fillRect(x+1,y+1,15,15)}D.push([y+14,()=>{spr(plant(p),x+8,y+16+(p.g>=1?Math.round(Math.sin(t*4+i)):0));if(!p.w&&p.g<1&&Math.floor(t*2)%2){X.fillStyle='#5ab4ff';X.fillRect(x+12,y+1,2,3)}}])}}
+ for(let x=83;x<=106;x++)for(const y of[98,121])if(vis(x*TS,y*TS)){X.fillStyle='#8a5a3a';X.fillRect(x*TS,y*TS+6,TS,2);X.fillRect(x*TS+6,y*TS,3,12);X.fillStyle='#d9a066';X.fillRect(x*TS,y*TS+4,TS,2)}
  SPOTS.forEach(s=>{if(!S.reg[s.r]||!vis(s.x*TS,s.y*TS))return;const a=s.x*TS+8,b=s.y*TS+8;X.fillStyle='#fff';for(let k=0;k<3;k++){const q=(t*.8+k/3+s.x)%1;X.fillRect(Math.round(a+(k-1)*5),Math.round(b-q*7),q<.6?2:1,q<.6?2:1)}X.fillStyle='rgba(30,40,80,.4)';X.fillRect(Math.round(a-5+Math.sin(t+s.y)*3),b+2,8,3)});
  NODEL.forEach(n=>{const x=n.x*TS+8,y=n.y*TS+15;if(!vis(x,y))return;if(n.dead){if(n.t=='tree'){X.fillStyle='#8a5a3a';X.fillRect(x-4,y-5,8,5);X.fillStyle='#e0b27a';X.fillRect(x-3,y-5,6,2)}return}D.push([y,()=>{shadow(x,y-1,n.t=='tree'?10:9);const c=nodeSpr(n.k,gSea);spr(c,x+(n.sh>0?ri(3)-1:0),y+1);if(n.hp<n.mx)hpb(x,y-c.height-2,n.hp/n.mx)}])});
- BUILD.forEach(b=>{const x=(b.x+2.5)*TS,y=(b.y+3)*TS;if(!vis(x,y,100))return;D.push([y,()=>{if(b.biz>=0&&!S.biz[b.biz])spr(lot,x,y+1);else spr(bspr(b),x,y+3);const near=Math.hypot(x-S.x,y-S.y)<70;if(b.biz>=0?near:1)txt(b.biz>=0&&!S.biz[b.biz]?b.n+' 부지':b.n+(b.biz>=0?' Lv.'+S.biz[b.biz]:''),x,y-(b.biz>=0&&!S.biz[b.biz]?54:b.o.top&&b.o.top!='chim'?92:66),'#fff')}])});
- D.push([46*TS,()=>spr(fount,63*TS+8,46*TS)]);
+ BUILD.forEach(b=>{const x=(b.x+2.5)*TS,y=(b.y+3)*TS;if(!vis(x,y,100))return;D.push([y,()=>{if(b.house){spr(houseLv(b)?bspr(b):yard,x,y+(houseLv(b)?3:1));return}if(b.biz>=0&&!S.biz[b.biz])spr(lot,x,y+1);else spr(bspr(b),x,y+3);const near=Math.hypot(x-S.x,y-S.y)<70;if(b.biz>=0?near:1)txt(b.biz>=0&&!S.biz[b.biz]?b.n+' 부지':b.n+(b.biz>=0?' Lv.'+S.biz[b.biz]:''),x,y-(b.biz>=0&&!S.biz[b.biz]?54:b.o.top&&b.o.top!='chim'?92:66),'#fff')}])});
+ D.push([63*TS,()=>spr(fount,84*TS+8,63*TS)]);LAMPS.forEach(([x,y])=>{if(vis(x,y))D.push([y,()=>{shadow(x,y,4);spr(lamp,x,y+1)}])});
  CRATES.forEach((c,i)=>{if(vis(c.x*TS,c.y*TS)&&S.reg[i])D.push([c.y*TS+15,()=>{shadow(c.x*TS+8,c.y*TS+15,11);spr(crate,c.x*TS+8,c.y*TS+17)}])});
  chests.forEach(c=>D.push([c.y,()=>{shadow(c.x,c.y+4,9);spr(chest,c.x,c.y+5+Math.round(Math.sin(t*5)*1.5))}]));
  mobs.forEach(m=>{if(!vis(m.x,m.y,70))return;D.push([m.y,()=>{const c=mobSpr(m.k,Math.floor(m.an||0)%2);shadow(m.x,m.y+3,c.width*.32);spr(c,m.x,m.y+4,m.fl,m.hit>0);if(m.hp<m.mx)hpb(m.x,m.y-c.height,m.hp/m.mx);if(m.tw)txt(`${m.tw}층 ${MOBS[m.k][0]} ${Math.ceil(m.life)}초`,m.x,m.y-c.height-6,'#ffe45c');else if(MOBS[m.k][6])txt(MOBS[m.k][0],m.x,m.y-c.height-6,'#ffb0a0')}])});
@@ -662,7 +669,7 @@ function draw(now){const cx=clamp(S.x-VW/2,0,Math.max(0,MW*TS-VW)),cy=clamp(S.y-
  REG.forEach((r,i)=>{if(S.reg[i])return;const x=i%3*RW*TS,y=Math.floor(i/3)*RH*TS;if(x>ox+VW||y>oy+VH||x+RW*TS<ox||y+RH*TS<oy)return;X.fillStyle='rgba(42,23,51,.66)';X.fillRect(x,y,RW*TS,RH*TS);X.fillStyle='#ffc928';for(let k=0;k<RW*TS;k+=16){X.fillRect(x+k,y,8,2);X.fillRect(x+k,y+RH*TS-2,8,2)}for(let k=0;k<RH*TS;k+=16){X.fillRect(x,y+k,2,8);X.fillRect(x+RW*TS-2,y+k,2,8)}
   const a=clamp(ox+VW/2,x+70,x+RW*TS-70),b=clamp(oy+VH/2,y+34,y+RH*TS-34);txt(r.n,a,b,'#ffe27a');txt('개척 '+fmt(r.c)+' 골드',a,b+15)});
  // 빛
- const h=hour(),nk=h<5?1:h<7?(7-h)/2:h<17?0:h<20?(h-17)/3:1;if(nk>0){const l=lightC.getContext('2d');l.globalCompositeOperation='source-over';l.clearRect(0,0,VW,VH);l.fillStyle=h>=16&&h<19?`rgba(90,30,70,${.4*nk})`:`rgba(24,18,74,${.56*nk})`;l.fillRect(0,0,VW,VH);l.globalCompositeOperation='destination-out';const g=(x,y)=>vis(x,y,60)&&l.drawImage(glow,Math.round(x-ox-60),Math.round(y-oy-60));g(S.x,S.y-8);BUILD.forEach(b=>{if(!(b.biz>=0)||S.biz[b.biz])g((b.x+2.5)*TS,(b.y+2.2)*TS)});CRATES.forEach(c=>g(c.x*TS+8,c.y*TS));NODEL.forEach(n=>{if((n.k=='ember'||n.k=='moonwood'||n.k=='starwood')&&!n.dead)g(n.x*TS+8,n.y*TS)});X.drawImage(lightC,ox,oy)}
+ const h=hour(),nk=h<5?1:h<7?(7-h)/2:h<17?0:h<20?(h-17)/3:1;if(nk>0){const l=lightC.getContext('2d');l.globalCompositeOperation='source-over';l.clearRect(0,0,VW,VH);l.fillStyle=h>=16&&h<19?`rgba(90,30,70,${.4*nk})`:`rgba(24,18,74,${.56*nk})`;l.fillRect(0,0,VW,VH);l.globalCompositeOperation='destination-out';const g=(x,y)=>vis(x,y,60)&&l.drawImage(glow,Math.round(x-ox-60),Math.round(y-oy-60));g(S.x,S.y-8);LAMPS.forEach(([x,y])=>g(x,y-22));BUILD.forEach(b=>{if(b.house?houseLv(b):!(b.biz>=0)||S.biz[b.biz])g((b.x+2.5)*TS,(b.y+2.2)*TS)});CRATES.forEach(c=>g(c.x*TS+8,c.y*TS));NODEL.forEach(n=>{if((n.k=='ember'||n.k=='moonwood'||n.k=='starwood')&&!n.dead)g(n.x*TS+8,n.y*TS)});X.drawImage(lightC,ox,oy)}
  // 목표 표시
  if(running){const n=P.tgt||nearest();P.near=n;if(n&&n.type!='build'){let[a,b]=tpos(n);const s=(n.type=='mob'?mobSpr(n.o.k,0).width/2:9)+Math.round(Math.sin(t*6));b-=n.type=='mob'?6:0;X.fillStyle='#fff';for(const[u,v]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const e=Math.round(a+u*s),f=Math.round(b+v*s);X.fillRect(u<0?e:e-4,f,5,1);X.fillRect(e,v<0?f:f-4,1,5)}}
   const q=Q[S.q];if(q&&cnt(q[1])<q[2]&&GO[q[4]]){const[a,b]=GO[q[4]],dx=a*TS-S.x,dy=b*TS-S.y,d=Math.hypot(dx,dy);if(d>110){const k=30+Math.sin(t*5)*3,g=Math.atan2(dy,dx);X.save();X.translate(Math.round(S.x+Math.cos(g)*k),Math.round(S.y-8+Math.sin(g)*k));X.rotate(g);X.fillStyle='#2a1733';X.fillRect(-7,-3,8,6);for(let i=0;i<8;i++)X.fillRect(i-1,-7+i,1,14-i*2);X.fillStyle='#ffc928';X.fillRect(-6,-2,7,4);for(let i=0;i<5;i++)X.fillRect(i,-5+i,1,10-i*2);X.restore()}}
@@ -683,7 +690,7 @@ function hud(){setT($('#mon'),fmt(S.money));setT($('#inc'),'초당 +'+fmt(bizInc
  $('#buff').hidden=!S.buff;if(S.buff)setT($('#buff'),(EVENTS.find(e=>e[0]==S.buff.k)||['','이벤트'])[1]+' '+Math.ceil(S.buff.t)+'초');
  const q=Q[S.q],b=$('#qst');if(q){const c=Math.min(q[2],Math.floor(cnt(q[1]))),ok=c>=q[2];b.className=ok?'ok':'';setH(b,ok?`${q[0]}<b>완료! 눌러서 ${fmt(q[3])} 골드 받기</b>`:`${q[0]}<b>${fmt(c)} / ${fmt(q[2])}, 보상 ${fmt(q[3])}</b>`)}else setH(b,'모든 퀘스트를 끝냈어요!');
  const t=P.near,a=$('#act');a.classList.toggle('idle',!t&&!fish);setH(a,fish?(fish.ph=='wait'?'대기':'낚아채기'):t?`${verb(t)}<small>${tname(t).slice(0,7)}</small>`:'행동');
- const onF=regAt(Math.floor(S.x/TS),Math.floor(S.y/TS))==7&&S.y>69*TS&&S.x<62*TS&&$('#pan').hidden;$('#seeds').hidden=!onF;if(onF)setH($('#seeds'),CROPS.filter(c=>c.lv<=lv('farm')).map(c=>`<button data-a="crop:${c.id}" class="${S.crop==c.id?'on':''}"><img src="${url(c.id)}" width="28" height="28" alt="">${c.n}<br>${fmt(c.seed)}</button>`).join(''));
+ const onF=regAt(Math.floor(S.x/TS),Math.floor(S.y/TS))==7&&S.y>(FY0-3)*TS&&S.x<(FX0+15)*TS&&$('#pan').hidden;$('#seeds').hidden=!onF;if(onF)setH($('#seeds'),CROPS.filter(c=>c.lv<=lv('farm')).map(c=>`<button data-a="crop:${c.id}" class="${S.crop==c.id?'on':''}"><img src="${url(c.id)}" width="28" height="28" alt="">${c.n}<br>${fmt(c.seed)}</button>`).join(''));
  document.querySelectorAll('#dock button').forEach(b=>{const k=b.dataset.a.slice(5);b.classList.toggle('on',cur==k&&!$('#pan').hidden);b.classList.toggle('dot',k=='quest'?S.orders.some(o=>(S.inv[o.it]||0)>=o.q):k=='bag'?count()>=cap():k=='ranch'?RANCH.some(r=>{const o=S.ranch[r.id];return o&&o.p>=o.n*12}):k=='more'?S.bounty.some(b=>b.p>=b.n)||S.att.d!=today():k=='map'?REG.some((r,i)=>!S.reg[i]&&S.money>=r.c):false)})}
 
 // ===== 패널 =====
@@ -693,7 +700,7 @@ const row=(img,t,s,b)=>`<div class="row"><img src="${img}" alt=""><div><b>${t}</
 const tabs=(k,l)=>`<div class="tabs">${l.map(([i,n])=>`<button data-a="tab:${k}:${i}" class="${tab[k]==i?'on':''}">${n}</button>`).join('')}</div>`;
 const pg=v=>`<div class="pg"><i style="width:${clamp(v*100,0,100)}%"></i></div>`;
 const FACI=[['spr','스프링클러','밭에 자동으로 물을 줍니다',8000],['bot','수확 로봇','다 자란 작물을 거두고 같은 씨앗을 다시 심어요',150000],['feed','고급 사료','가축 생산 속도 +60%',60000],['milk','자동 수거기','축산물을 가방으로 자동 수거',400000]];
-const ROWC=[0,300,2500,15000,90000,6e5,4e6,3e7],SLOTC=[0,2000,25000,4e5,6e6,1e8];
+const ROWC=[0,300,2500,15000,90000,6e5,4e6,3e7,2e8,1.5e9,1e10,8e10],SLOTC=[0,2000,25000,4e5,6e6,1e8];
 const MENU=[['bag','가방','pack'],['farm','농사','wheat'],['tool','장비','anvil'],['craft','제작','gear'],['biz','사업','house'],['work','일꾼','person'],['ranch','목장','milk'],['quest','퀘스트','scroll'],['map','지도','map'],['more','전체','star']],
  MORE=[['att','출석 보상','heart','하루 한 번 선물'],['guild','사냥 길드','antler','현상금, 탑, 장신구'],['ship','무역항','map','비싸게 파는 무역선'],['town','마을 발전','house','영구 효과 건설'],['rank','랭킹','crown','현재 돈과 초당 돈 순위'],['skill','숙련','book','활동별 레벨과 효과'],['stock','투자소','chart','여섯 회사의 주식'],['pet','펫','paw','함께 다니는 친구들'],['book','도감','carp','발견한 물건 기록'],['ach','업적','crown','달성마다 수익 +2%'],['era','새 시대','star','별을 모아 다시 시작'],['set','설정','gear','저장과 소리']];
 const NAMES={bag:'가방과 시장',farm:'농사',tool:'대장간',craft:'작업장',biz:'부동산',work:'인력사무소',ranch:'목장상회',quest:'시청',map:'지도',rank:'랭킹',att:'출석 보상',guild:'사냥 길드',ship:'무역항',town:'마을 발전',more:'전체 메뉴',skill:'숙련',stock:'투자소',pet:'펫샵',book:'도감',ach:'업적',era:'새 시대',set:'설정'};
@@ -704,7 +711,7 @@ bag(){const near=nearShop(),ks=Object.keys(S.inv).filter(k=>S.inv[k]>0&&(tab.bag
  return`<p class="nt">보관 ${count()} / ${fmt(cap())}칸. ${near?'지금 판매할 수 있어요.':'판매하려면 시장이나 각 지역의 출하 상자 옆으로 가세요.'}</p>`+`<h3>자동 판매</h3><div class="bt" style="margin-bottom:6px">${B1('as:on',as.on?'켜짐':'꺼짐',as.on)}${B1('as:keep',as.keep?'종류마다 '+as.keep+'개 남기기':'남기지 않고 모두 팔기',1,'al')}</div>`+(as.on?`<div class="tabs" style="margin-bottom:6px">${Object.entries(CATS).map(([k,n])=>`<button data-a="as:cat:${k}" aria-pressed="${!!as.cat[k]}" class="${as.cat[k]?'on':''}">${n}</button>`).join('')}</div>`:'')+`<p class="nt">${as.on?'진하게 표시된 분류를 어디서든 1초마다 팔아요. 잠근 물건은 팔지 않고, 다음 장비 강화에 쓸 광물은 5개 남겨요.':'켜면 시장에 가지 않아도 모은 물건을 저절로 팔아요.'}</p><h3>보관함</h3>`+tabs('bag',[['all','전체'],...Object.entries(CATS)])+(ks.length?B1('sellall',`보이는 물건 모두 판매 +${fmt(sum)}`,near,'co w'):'<p class="nt">이 분류의 물건이 없어요.</p>')+ks.map(k=>row(url(k),`${I[k].n} x${fmt(S.inv[k])}`,`개당 ${fmt(price(k))}${!as.on?'':'<br>'+(as.lock[k]?'잠겨서 안 팔아요':!as.cat[I[k].cat]?'이 분류는 꺼져 있어요':S.inv[k]<=keepOf(k)?`${keepOf(k)}개까지 남겨 둬요`:'곧 팔려요')}`,`<div class="bt">${B1('as:lock:'+k,as.lock[k]?'잠김':'잠금',1,as.lock[k]?'co':'al')}${B1('sell:'+k+':1','1개',near,'al')}${B1('sell:'+k+':all','전부',near)}</div>`)).join('')+
  `<h3>오늘의 시세</h3><div class="gr">${Object.entries(CATS).map(([k,n])=>{const m=S.mkt[k]||1;return`<div class="it"><b>${n}</b><span style="color:${m>=1?'#0e7f6c':'#c02a3c'}">${Math.round(m*100)}%</span></div>`}).join('')}</div>`},
 farm(){return`<h3>심을 씨앗</h3><p class="nt">밭 위에서 행동 버튼을 누르고 있으면 심기, 물주기, 수확을 이어서 합니다. 제철 작물은 1.5배 빨리 자라요. 지금은 ${SEAS[season()]}입니다.</p>`+CROPS.map(c=>{const ok=lv('farm')>=c.lv;return row(url(c.id),c.n+(c.se==season()?' (제철)':''),ok?`씨앗 ${fmt(c.seed)}, 판매 ${fmt(price(c.id))}, ${Math.round(c.g/growMul(c))}초`:`농사 ${c.lv}레벨에 해금`,ok?B1('crop:'+c.id,S.crop==c.id?'선택됨':'선택',S.crop!=c.id):'')}).join('')+
- `<h3>밭과 시설</h3>`+(S.rows<8?row(url('hoe',TIERC[3]),'밭 한 줄 넓히기',`현재 ${S.rows*12}칸, 다음 ${S.rows*12+12}칸`,B1('rows',fmt(ROWC[S.rows]),S.money>=ROWC[S.rows])):'')+fac(['spr','bot'])},
+ `<h3>밭과 시설</h3>`+(S.rows<12?row(url('hoe',TIERC[3]),'밭 한 줄 넓히기',`현재 ${S.rows*12}칸, 다음 ${S.rows*12+12}칸`,B1('rows',fmt(ROWC[S.rows]),S.money>=ROWC[S.rows])):'')+fac(['spr','bot'])},
 tool(){return`<p class="nt">강화에는 골드와 광물이 필요해요. 광물은 숲의 바위와 돌산 광산에서 캡니다.</p>`+Object.entries(TOOLS).map(([k,t])=>{const l=S.tool[k],mx=l>=TIERS.length-1,c=TCOST[l+1],m=TMAT[l+1],q=5;const eff={bow:'피해 '+fmt(power('bow')),axe:'위력 '+fmt(power('axe')),pick:'위력 '+fmt(power('pick')),rod:'한 번에 '+(1+Math.floor(l/3))+'마리 이상',hoe:'범위 '+(.6+l*.45).toFixed(1)+'칸',armor:'체력 '+fmt(maxhp()),boots:'속도 '+Math.round(speed()/78*100)+'%',pack:fmt(cap())+'칸'}[k];
  return row(url(k,TIERC[l]),`${TIERS[l]} ${t[0]}`,`${t[1]}. ${eff}${mx?'':`<br>필요: ${I[m].n} ${S.inv[m]||0}/${q}`}`,mx?'<b>최고</b>':B1('tool:'+k,fmt(c),S.money>=c&&(S.inv[m]||0)>=q))}).join('')},
 craft(){return`<p class="nt">작업대 ${Math.min(S.jobs.length,S.slots)} / ${S.slots}개 가동 중. 재료보다 비싸게 팔 수 있어요.</p>`+S.jobs.map((j,i)=>{const r=RECIPES.find(r=>r.id==j.r);return row(url(r.id),`${r.n} x${j.n}`,i<S.slots?Math.ceil(j.t)+'초 남음'+pg(1-j.t/j.T):'대기 중')}).join('')+(S.slots<6?B1('slot','작업대 늘리기 '+fmt(SLOTC[S.slots]),S.money>=SLOTC[S.slots],'w co'):'')+
@@ -722,7 +729,7 @@ guild(){const t=tab.guild,md=`<p class="nt"><b>보유 훈장 ${fmt(S.medal)}개<
  return h+`<p class="nt">훈장으로 만들고 강화해요. 한 번에 3개까지 낄 수 있습니다. (${S.eq.length}/3)</p>`+CHARM.map(c=>{const l=S.charm[c.id]||0,q=c.c*(l+1),on=S.eq.includes(c.id);return row(_url['c_'+c.id]||(_url['c_'+c.id]=mk(16,16,p=>ICON[c.ic](p,c.a||undefined,c.b||undefined)).toDataURL()),`${c.n}${l?' Lv.'+l:''}`,`${KN[c.k]} +${Math.round(c.v*(l||1)*100)}%${l&&l<10?`, 다음 +${Math.round(c.v*(l+1)*100)}%`:''}`,`<div class="bt" style="flex-direction:column">${l<10?B1('charm:'+c.id,(l?'강화 ':'제작 ')+q,S.medal>=q):''}${l?B1('equip:'+c.id,on?'빼기':'끼기',1,on?'co':'al'):''}</div>`)}).join('')},
 ship(){const ri_=+tab.ship,r=ROUTE[ri_],open=S.reg[r[3]],free=S.shipN-S.ships.length,c=shipCap(),ks=Object.keys(S.inv).filter(k=>S.inv[k]>0).sort((a,b)=>price(b)*Math.min(c,S.inv[b])-price(a)*Math.min(c,S.inv[a])).slice(0,20);
  return`<p class="nt">물건을 배에 실어 보내면 시세보다 훨씬 비싸게 팔아 와요. 게임을 꺼도 배는 움직입니다. 한 척에 ${c}개까지 실어요.${S.as.on?' 자동 판매를 켜 두면 실을 물건이 먼저 팔리니, 보낼 물건은 가방에서 잠가 두세요.':''}</p><h3>무역선 ${S.ships.length} / ${S.shipN}척 항해 중</h3>`+S.ships.map(s=>row(url(s.it),`${ROUTE[s.r][0]}: ${I[s.it].n} ${s.n}개`,`${s.t>3600?Math.floor(s.t/3600)+'시간 ':''}${s.t>60?Math.floor(s.t%3600/60)+'분':Math.ceil(s.t)+'초'} 남음, +${fmt(s.g)}${pg(1-s.t/s.T)}`)).join('')+(S.shipN<4?B1('buyship','배 한 척 더 사기 '+fmt(SHIPC[S.shipN]),S.money>=SHIPC[S.shipN],'w co'):'')+`<h3>항로</h3>`+tabs('ship',ROUTE.map((r,i)=>[i,r[0]]))+`<p class="nt"><b>시세의 ${r[2]}배, ${r[1]>=3600?r[1]/3600+'시간':r[1]/60+'분'}</b>${open?'':`. ${REG[r[3]].n} 개척 후 이용할 수 있어요.`}</p>`+(!open?'':!free?'<p class="nt">쉬고 있는 배가 없어요.</p>':ks.length?ks.map(k=>{const n=Math.min(c,S.inv[k]);return row(url(k),`${I[k].n} ${n}개`,`시장 ${fmt(price(k)*n)}<br>무역 ${fmt(price(k)*n*r[2])}`,B1('send:'+k,'보내기'))}).join(''):'<p class="nt">가방에 실을 물건이 없어요.</p>')},
-town(){return`<p class="nt">마을에 투자하면 효과가 계속 이어져요. 새 시대를 열어도 사라지지 않습니다. (현재 ${cnt('town')} / ${TOWN.length*10}단계)</p>`+TOWN.map(t=>{const l=S.town[t[0]]||0,c=t[5]*7**l;return row(url('house'),`${t[1]} ${l}/10`,`${t[2]} +${Math.round(l*t[4]*100)}%${l<10?`, 다음 +${Math.round((l+1)*t[4]*100)}%`:''}`,l<10?B1('town:'+t[0],fmt(c),S.money>=c):'<b>완성</b>')}).join('')},
+town(){return`<h3>인구 ${fmt(popu())}명</h3><p class="nt">사업과 마을 발전이 커질수록 빈 터에 집이 들어서고, 나중에는 아파트로 자라요. 집 ${BUILD.filter(b=>b.house&&houseLv(b)).length} / 16채, 아파트 ${BUILD.filter(b=>b.house&&houseLv(b)==2).length}채.</p><p class="nt">마을에 투자하면 효과가 계속 이어져요. 새 시대를 열어도 사라지지 않습니다. (현재 ${cnt('town')} / ${TOWN.length*10}단계)</p>`+TOWN.map(t=>{const l=S.town[t[0]]||0,c=t[5]*7**l;return row(url('house'),`${t[1]} ${l}/10`,`${t[2]} +${Math.round(l*t[4]*100)}%${l<10?`, 다음 +${Math.round((l+1)*t[4]*100)}%`:''}`,l<10?B1('town:'+t[0],fmt(c),S.money>=c):'<b>완성</b>')}).join('')},
 skill(){const d={farm:'새 작물 해금, 추가 수확',hunt:'피해 +5%, 체력 +3%',fish:'희귀 어종 확률',mine:'위력 +5%, 추가 광물',wood:'위력 +5%, 추가 목재',ranch:'축산물 값',craft:'새 제작법 해금'},ic={farm:'wheat',hunt:'bow',fish:'rod',mine:'pick',wood:'axe',ranch:'milk',craft:'gear'};return'<p class="nt">활동할수록 레벨이 올라요. 모든 숙련은 레벨마다 해당 분류의 판매가를 3% 올립니다.</p>'+Object.keys(SKN).map(k=>{const s=S.sk[k];return row(url(ic[k],TIERC[3]),`${SKN[k]} Lv.${s.l}`,`${d[k]}<br>${fmt(s.x)} / ${fmt(need(s.l))}${pg(s.x/need(s.l))}`)}).join('')},
 stock(){const lim=S.total*.3,inv=S.paid.reduce((a,b)=>a+b,0);return`<p class="nt">게임 속 가상 회사입니다. 수수료 1%, 총 투자 한도는 누적 수입의 30% (${fmt(inv)} / ${fmt(lim)}).</p>`+STOCKS.map((s,i)=>{const h=hist[i],mn=Math.min(...h),mx=Math.max(...h)||1,v=S.own[i]*S.sp[i],pl=S.paid[i]?(v/S.paid[i]-1)*100:0;return`<div class="row" style="grid-template-columns:1fr auto"><div><b>${s[0]} ${fmt(S.sp[i])}</b><svg viewBox="0 0 120 30" width="100%" height="34" preserveAspectRatio="none"><polyline fill="none" stroke="${h[0]<=h[h.length-1]?'#0e7f6c':'#d93b4c'}" stroke-width="2" vector-effect="non-scaling-stroke" points="${h.map((p,j)=>(j*120/Math.max(1,h.length-1)).toFixed(1)+','+(28-(p-mn)/((mx-mn)||1)*26).toFixed(1)).join(' ')}"/></svg><small>${v?`평가 ${fmt(v)} (${pl>=0?'+':''}${pl.toFixed(1)}%)`:'보유 없음'}</small></div><div class="bt" style="flex-direction:column">${B1('buy:'+i,'10% 매수',S.money>10&&inv<lim)}${B1('dump:'+i,'전량 매도',v>0,'al')}</div></div>`}).join('')},
 pet(){return'<p class="nt">한 마리와 함께 다닐 수 있어요. 데려온 친구는 언제든 바꿀 수 있습니다.</p>'+PETS.map(p=>row(mobUrl(p.id),p.n,p.d,S.pets[p.id]?B1('pet:'+p.id,S.pet==p.id?'동행 중':'동행',S.pet!=p.id,'al'):B1('pet:'+p.id,fmt(p.c),S.money>=p.c))).join('')},
@@ -736,6 +743,7 @@ function openPanel(k){cur=k;$('#pan').hidden=false;setT($('#pt'),NAMES[k]);$('#b
 function closePanel(){$('#pan').hidden=true}
 function paint(f){if($('#pan').hidden||(!f&&(pdown||cur=='set')))return;const b=$('#body'),h=PN[cur]();if(b._h===h)return;const a=document.activeElement&&b.contains(document.activeElement)&&document.activeElement.dataset.a;b._h=h;b.innerHTML=h;if(a){const e=[...b.querySelectorAll('[data-a]')].find(e=>e.dataset.a==a);e&&e.focus({preventScroll:true})}}
 let pdown=false;addEventListener('pointerdown',()=>pdown=true,true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>pdown=false,60),true);
+function townUp(q){const g=grow();for(const b of BUILD)if(b.house){for(const[n,t]of[[b.need,'새 주민이 이사 왔어요!'],[b.need+130,'집이 아파트로 커졌어요!']])if(g>=n&&g-q<n){toast(t+' 인구 '+fmt(popu())+'명',null,1);burst((b.x+2.5)*TS,b.y*TS,'#ffe45c',20)}}if(Math.floor(g/5)!=Math.floor((g-q)/5))syncFolk()}
 const attG=i=>[Math.ceil(Math.max(300,(bizInc()+wInc())*120)*(i+1)),i==6?15:2+i];
 const goReg=i=>{const c=CRATES[i];S.x=c.x*TS+8;S.y=(c.y+1)*TS+10;P.tgt=P.path=null;fish=null;for(const n of NODEL)if(Math.hypot(n.x*TS+8-S.x,n.y*TS+8-S.y)<16)n.dead=9};
 const A={
@@ -744,15 +752,15 @@ bounty(i){const b=S.bounty[i];if(!b||b.p<b.n)return;earn(b.g);S.medal+=b.md;st('
 tower(){closePanel();towerGo()},charm(k){const c=CHARM.find(c=>c.id==k),l=S.charm[k]||0,q=c.c*(l+1);if(l>=10)return;if(S.medal<q){sfx('no');return toast('훈장이 '+(q-S.medal)+'개 부족해요.')}S.medal-=q;S.charm[k]=l+1;if(!l&&S.eq.length<3)S.eq.push(k);toast(c.n+' Lv.'+(l+1),null,1);sfx('up')},
 equip(k){const i=S.eq.indexOf(k);if(i>=0)S.eq.splice(i,1);else if(S.eq.length>=3)return toast('3개까지만 낄 수 있어요. 하나를 먼저 빼세요.');else if(S.charm[k])S.eq.push(k);sfx('soft')},
 buyship(){if(S.shipN<4&&pay(SHIPC[S.shipN])){S.shipN++;sfx('up')}},send(k){const i=+tab.ship,r=ROUTE[i],n=Math.min(shipCap(),S.inv[k]||0);if(!n||!S.reg[r[3]]||S.ships.length>=S.shipN)return;const g=price(k)*n*r[2];S.inv[k]-=n;if(!S.inv[k])delete S.inv[k];S.ships.push({r:i,it:k,n,g,t:r[1],T:r[1]});toast(`${r[0]}로 출항! ${I[k].n} ${n}개`,k);sfx('up')},
-town(k){const t=TOWN.find(t=>t[0]==k),l=S.town[k]||0;if(l<10&&pay(t[5]*7**l)){S.town[k]=l+1;toast(`${t[1]} ${l+1}단계! ${t[2]} +${Math.round((l+1)*t[4]*100)}%`,null,1);sfx('up')}},
+town(k){const t=TOWN.find(t=>t[0]==k),l=S.town[k]||0;if(l<10&&pay(t[5]*7**l)){S.town[k]=l+1;townUp(3);toast(`${t[1]} ${l+1}단계! ${t[2]} +${Math.round((l+1)*t[4]*100)}%`,null,1);sfx('up')}},
 open:k=>cur==k&&!$('#pan').hidden?closePanel():openPanel(k),tab:(k,v)=>{tab[k]=v},qty:v=>{qty=v=='max'?v:+v},crop:c=>{S.crop=c;sfx('soft');toast(CROPS.find(x=>x.id==c).n+' 씨앗을 골랐어요.',c)},
 sell(k,n){if(!nearShop())return toast('시장이나 출하 상자 옆에서 팔 수 있어요.');const g=sellItem(k,n=='all'?1e9:+n);if(g){sfx('sell');toast('+'+fmt(g)+' 골드','coin')}},
 as(t,k){const a=S.as;if(t=='on'){a.on=a.on?0:1;toast(a.on?'자동 판매를 켰어요.':'자동 판매를 껐어요.')}else if(t=='keep')a.keep={0:5,5:10,10:30,30:100,100:0}[a.keep]??10;else if(t=='cat')a.cat[k]=a.cat[k]?0:1;else if(a.lock[k])delete a.lock[k];else a.lock[k]=1;sfx('soft')},
 sellall(){if(!nearShop())return toast('시장이나 출하 상자 옆에서 팔 수 있어요.');let g=0;Object.keys(S.inv).forEach(k=>{if(!S.as.lock[k]&&(tab.bag=='all'||I[k].cat==tab.bag))g+=sellItem(k,1e9)});if(g){sfx('sell');toast('+'+fmt(g)+' 골드','coin',1)}},
-rows(){if(S.rows<8&&pay(ROWC[S.rows]))S.rows++},fac(k){if(!S.ups[k]&&pay(FACI.find(f=>f[0]==k)[3])){S.ups[k]=1;sfx('up')}},
+rows(){if(S.rows<12&&pay(ROWC[S.rows]))S.rows++},fac(k){if(!S.ups[k]&&pay(FACI.find(f=>f[0]==k)[3])){S.ups[k]=1;sfx('up')}},
 tool(k){const l=S.tool[k]+1,m=TMAT[l];if(l>=TIERS.length)return;if((S.inv[m]||0)<5){sfx('no');return toast(I[m].n+' 5개가 필요해요.',m)}if(pay(TCOST[l])){S.inv[m]-=5;if(!S.inv[m])delete S.inv[m];S.tool[k]=l;st('up');toast(TIERS[l]+' '+TOOLS[k][0]+' 완성!',null,1);sfx('up')}},
 slot(){if(S.slots<6&&pay(SLOTC[S.slots]))S.slots++},craft(r,n){n=+n;const c=RECIPES.find(x=>x.id==r);if(Object.entries(c.inp).some(([k,q])=>(S.inv[k]||0)<q*n)){sfx('no');return toast('재료가 부족해요.')}if(S.jobs.length>=S.slots+4){sfx('no');return toast('대기열이 가득 찼어요.')}for(const k in c.inp){S.inv[k]-=c.inp[k]*n;if(!S.inv[k])delete S.inv[k]}const t=c.t*(1+(n-1)*.35)/(1+bon('craft'));S.jobs.push({r,n,t,T:t});sfx('soft')},
-biz(i){i=+i;const q=qty=='max'?Math.max(1,bizMax(i)):qty,n=S.biz[i]||0;if(pay(bizCost(i,q))){S.biz[i]=n+q;if(!n){toast(BIZ[i].n+' 개업! 마을에 건물이 들어섰어요.',BIZ[i].ic,1);sfx('up');const b=BUILD.find(b=>b.biz===i);burst((b.x+2.5)*TS,b.y*TS,'#ffd23f',24)}else if(mile(n+q)>mile(n)){toast(BIZ[i].n+' 수익 2배!',null,1);sfx('up')}if(Math.floor((bizN())/8)!=Math.floor((bizN()-q)/8))syncFolk()}},
+biz(i){i=+i;const q=qty=='max'?Math.max(1,bizMax(i)):qty,n=S.biz[i]||0;if(pay(bizCost(i,q))){S.biz[i]=n+q;if(!n){toast(BIZ[i].n+' 개업! 마을에 건물이 들어섰어요.',BIZ[i].ic,1);sfx('up');const b=BUILD.find(b=>b.biz===i);burst((b.x+2.5)*TS,b.y*TS,'#ffd23f',24)}else if(mile(n+q)>mile(n)){toast(BIZ[i].n+' 수익 2배!',null,1);sfx('up')}townUp(q)}},
 hire(k){if(pay(wCost(k))){S.work[k]=(S.work[k]||0)+1;syncFolk()}},train(k){if(pay(wUp(k)))S.wlv[k]=(S.wlv[k]||0)+1},ws(){S.set.ws=S.set.ws?0:1},
 ranch(k){const r=RANCH.find(r=>r.id==k),o=S.ranch[k]||{n:0,p:0};if(o.n<30&&pay(r.c*1.18**o.n)){o.n++;S.ranch[k]=o;syncCows()}},
 collect(){let t=0;RANCH.forEach(r=>{const o=S.ranch[r.id];if(!o)return;const q=Math.min(Math.floor(o.p),Math.max(0,cap()-count()));if(q>0&&give(r.it,q)){o.p-=q;t+=q;st('collect',q);for(let i=0;i<Math.min(q,30);i++)xp('ranch',I[r.it].p)}});if(t){sfx('pop');toast('축산물 '+t+'개를 거뒀어요.')}else toast(count()>=cap()?'가방이 가득 찼어요.':'아직 거둘 것이 없어요.')},
@@ -780,7 +788,7 @@ cvs.addEventListener('pointermove',e=>{if(!pt||pt.id!=e.pointerId)return;if(e.po
 const pup=e=>{if(!pt||pt.id!=e.pointerId)return;if(!joy&&e.type=='pointerup')tapAt(...wpos(e));joy=null;pt=null};cvs.addEventListener('pointerup',pup);cvs.addEventListener('pointercancel',pup);cvs.addEventListener('lostpointercapture',pup);cvs.addEventListener('contextmenu',e=>e.preventDefault());
 function tapAt(x,y){fish=null;let b=null,bd=1e9;const tr=(type,o,cx,cy,r)=>{const d=Math.hypot(cx-x,cy-y);if(d<r&&d<bd){bd=d;b={type,o}}};
  mobs.forEach(m=>{const s=mobSpr(m.k,0);tr('mob',m,m.x,m.y-s.height/2+4,Math.max(18,s.width*.6))});chests.forEach(c=>tr('chest',c,c.x,c.y,18));CRATES.forEach(c=>tr('crate',c,c.x*TS+8,c.y*TS+6,18));SPOTS.forEach(s=>tr('spot',s,s.x*TS+8,s.y*TS+8,20));if(!b)NODEL.forEach(n=>{if(!n.dead)tr('node',n,n.x*TS+8,n.y*TS+(n.t=='tree'?-4:6),n.t=='tree'?19:14)});
- const tx=Math.floor(x/TS),ty=Math.floor(y/TS);if(!b)BUILD.forEach(q=>{if(tx>=q.x&&tx<q.x+5&&ty>=q.y-1&&ty<q.y+4)b={type:'build',o:q}});const i=plotAt(tx,ty);if(!b&&i>=0&&plotJob(i))b={type:'plot',o:{x:tx,y:ty,i}};
+ const tx=Math.floor(x/TS),ty=Math.floor(y/TS);if(!b)BUILD.forEach(q=>{if(!q.house&&tx>=q.x&&tx<q.x+5&&ty>=q.y-1&&ty<q.y+4)b={type:'build',o:q}});const i=plotAt(tx,ty);if(!b&&i>=0&&plotJob(i))b={type:'plot',o:{x:tx,y:ty,i}};
  const rg=regAt(tx,ty);if(!S.reg[rg]){openPanel('map');return}if(b){setTgt(b)}else{P.tgt=null;P.path=findPath(tx,ty)}}
 const ab=$('#act');ab.addEventListener('pointerdown',e=>{e.preventDefault();try{ab.setPointerCapture(e.pointerId)}catch(_){}if(fish)fishPress();else held=true});for(const n of['pointerup','pointercancel','lostpointercapture'])ab.addEventListener(n,()=>held=false);ab.addEventListener('contextmenu',e=>e.preventDefault());
 
