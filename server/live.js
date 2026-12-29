@@ -54,6 +54,6 @@ module.exports = function live(server, { origins, auth }) {
   return {
     saved(u, sid, d) { for (const c of mine(u)) if (c.sid !== sid) send(c, { t: 'save', ...d }); },
     news(o) { all({ t: 'n', ...o }); },
-    kick(u) { for (const c of mine(u)) { send(c, { t: 'no' }); c.close(); } }
+    kick(u, sid) { for (const c of mine(u)) if (!sid || c.sid !== sid) { send(c, { t: 'no' }); c.close(); } }
   };
 };

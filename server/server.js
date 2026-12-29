@@ -60,7 +60,7 @@ function makeApp(users, sessions) {
     'POST /pw': async (req, b) => {
       const s = await who(req); limit('p' + s.u, 10, 6e5); if (!okPw(b.pw)) throw new Bad(400, '비밀번호는 8~64자로 해 주세요.');
       const u = await users.findOne({ _id: s.u }); if (!u || typeof b.old !== 'string' || b.old.length > 64 || !await samePw(b.old, u)) throw new Bad(403, '현재 비밀번호가 달라요.');
-      await users.updateOne({ _id: s.u }, { $set: await hashPw(b.pw) }); await sessions.deleteMany({ u: s.u }); hub.kick(s.u); return { token: await token(s.u) };
+      await users.updateOne({ _id: s.u }, { $set: await hashPw(b.pw) }); await sessions.deleteMany({ u: s.u }); hub.kick(s.u, String(b.dev || '').slice(0, 20)); return { token: await token(s.u) };
     },
     'POST /logout': async req => { const s = await who(req); await sessions.deleteOne({ _id: s._id }); return { ok: true }; },
     'GET /rank': async () => {
