@@ -35,7 +35,7 @@ function makeApp(users, sessions) {
   // 현재 돈 1위가 바뀌면 모두에게 알림
   async function topCheck() { const [b] = await users.find({ rank: true }, { projection: { _id: 0, id: 1, m: 1, s: 1, t: 1 } }).sort({ m: -1 }).limit(1).toArray(); if (b && top && b.id !== top) hub.news({ k: 'top', id: b.id, v: 0 }); if (b) top = b.id; }
   const R = {
-    'GET /ping': async () => ({ ok: true }),
+    'GET /ping': async () => ({ ok: true, live: 1 }),
     'POST /join': async (req, b, ip) => {
       if (!okId(b.id)) throw new Bad(400, '아이디는 한글, 영문, 숫자, 밑줄로 2~12자예요.');
       if (!okPw(b.pw)) throw new Bad(400, '비밀번호는 8~64자로 해 주세요.');
