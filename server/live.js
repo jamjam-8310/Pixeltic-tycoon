@@ -23,7 +23,7 @@ module.exports = function live(server, { origins, auth }) {
     const late = setTimeout(() => { if (!ws.u) ws.close(); }, 10000);
     ws.on('pong', () => ws.alive = true); ws.on('error', () => {});
     ws.on('message', async raw => {
-      const n = Date.now(); if (n - ws.win > 1000) { ws.win = n; ws.cnt = 0; } if (++ws.cnt > 20) return ws.close();
+      const n = Date.now(); if (n - ws.win > 1000) { ws.win = n; ws.cnt = 0; } if (++ws.cnt > 45) return ws.close();
       let m; try { m = JSON.parse(raw); } catch (e) { return ws.close(); } if (!m || typeof m !== 'object') return;
       if (m.t === 'hi') {
         if (ws.u || ws.busy) return; ws.busy = true; let who = null; try { who = await auth(m.tok); } catch (e) {} ws.busy = false; if (ws.readyState !== 1) return;
@@ -34,7 +34,7 @@ module.exports = function live(server, { origins, auth }) {
       }
       if (!ws.u) return;
       if (m.t === 'take') { const cur = active.get(ws.u); if (cur !== ws) { send(ws, { t: 'you', wait: cur ? 1 : 0 }); grab(ws, cur); } }
-      else if (m.t === 'p') { if (active.get(ws.u) !== ws) return; ws.p = { x: int(m.x, 0, 9999), y: int(m.y, 0, 9999), d: int(m.d, 0, 2), f: m.f ? 1 : 0, pet: /^[a-z]{2,12}$/.test(m.pet) ? m.pet : '', a: /^(bow|axe|pick|rod|hoe)$/.test(m.a) ? m.a : '' }; ws.dirty = true; }
+      else if (m.t === 'p') { if (active.get(ws.u) !== ws) return; ws.p = { x: int(m.x, 0, 9999), y: int(m.y, 0, 9999), vx: int(m.vx, -900, 900), vy: int(m.vy, -900, 900), d: int(m.d, 0, 2), f: m.f ? 1 : 0, pet: /^[a-z]{2,12}$/.test(m.pet) ? m.pet : '', a: /^(bow|axe|pick|rod|hoe)$/.test(m.a) ? m.a : '' }; ws.dirty = true; ws.g = Number.isFinite(m.g) ? m.g : 0; for (const c of mine(ws.u)) if (c !== ws) send(c, { t: 'me', ...ws.p, g: ws.g }); }
       else if (m.t === 'c') {
         if (typeof m.m !== 'string') return; const s = m.m.normalize('NFC').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 80); if (!s) return;
         const k = talk.get(ws.u) || { a: [], last: '' }; k.a = k.a.filter(t => n - t < 10000); if (k.a.length >= 5) return send(ws, { t: 'err', m: '조금 천천히 말해 주세요.' });
@@ -49,7 +49,7 @@ module.exports = function live(server, { origins, auth }) {
   });
   // 조작하는 기기를 바꿈: 이전 기기는 저장한 뒤 구경만 함
   function grab(ws, old) { active.set(ws.u, ws); if (old) { ws.p = old.p; old.p = null; send(old, { t: 'yield' }); } }
-  setInterval(() => { const l = [...active.values()].filter(c => c.dirty && c.p); if (!l.length) return; for (const c of l) c.dirty = false; for (const c of conns) if (c.u) { const v = l.filter(q => q.u !== c.u); if (v.length) send(c, { t: 'p', l: v.map(pub) }); } }, 150).unref();
+  setInterval(() => { const l = [...active.values()].filter(c => c.dirty && c.p); if (!l.length) return; for (const c of l) c.dirty = false; for (const c of conns) if (c.u) { const v = l.filter(q => q.u !== c.u); if (v.length) send(c, { t: 'p', l: v.map(pub) }); } }, 40).unref();
   setInterval(() => { for (const c of conns) { if (!c.alive) { c.terminate(); continue; } c.alive = false; try { c.ping(); } catch (e) {} } const n = Date.now(); for (const [u, k] of talk) if (!k.a.some(t => n - t < 10000)) talk.delete(u); }, 25000).unref();
   return {
     saved(u, sid, d) { for (const c of mine(u)) if (c.sid !== sid) send(c, { t: 'save', ...d }); },
