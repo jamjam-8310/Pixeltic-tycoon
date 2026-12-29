@@ -1,6 +1,6 @@
 // 픽셀틱 타이쿤 계정 · 저장 · 랭킹 서버 (Render + MongoDB Atlas)
 const http = require('http'), crypto = require('crypto'), { promisify } = require('util');
-const scrypt = promisify(crypto.scrypt), sha = s => crypto.createHash('sha256').update(s).digest('hex');
+const live = require('./live'), scrypt = promisify(crypto.scrypt), sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const ORIGINS = (process.env.ALLOW_ORIGIN || 'https://jamjam-8310.github.io').split(',').map(s => s.trim());
 const DAY = 864e5, MAX = 200 * 1024, okId = s => typeof s === 'string' && /^[가-힣a-zA-Z0-9_]{2,12}$/.test(s);
 const okPw = s => typeof s === 'string' && s.length >= 8 && s.length <= 64;
@@ -31,7 +31,9 @@ function makeApp(users, sessions) {
     const m = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization || ''), s = m && await sessions.findOne({ _id: sha(m[1]) });
     if (!s || s.exp < new Date()) throw new Bad(401, '다시 로그인해 주세요.'); return s;
   };
-  let rankCache = { t: 0 };
+  let rankCache = { t: 0 }, hub = null, top = null;
+  // 현재 돈 1위가 바뀌면 모두에게 알림
+  async function topCheck() { const [b] = await users.find({ rank: true }, { projection: { _id: 0, id: 1, m: 1, s: 1, t: 1 } }).sort({ m: -1 }).limit(1).toArray(); if (b && top && b.id !== top) hub.news({ k: 'top', id: b.id, v: 0 }); if (b) top = b.id; }
   const R = {
     'GET /ping': async () => ({ ok: true }),
     'POST /join': async (req, b, ip) => {
@@ -52,13 +54,13 @@ function makeApp(users, sessions) {
     'POST /save': async (req, b) => {
       const s = await who(req); limit('s' + s.u, 60, 6e4); const save = saveOf(b), rev = crypto.randomUUID(), t = Date.now();
       const r = await users.updateOne({ _id: s.u, rev: String(b.rev) }, { $set: { save, rev, t, m: num(b.m), s: num(b.s), rank: b.rank !== false } });
-      if (r.matchedCount) return { rev, t };
+      if (r.matchedCount) { hub.saved(s.u, String(b.dev || '').slice(0, 20), { rev, at: t, save: JSON.parse(save) }); topCheck().catch(() => {}); return { rev, t }; }
       const u = await users.findOne({ _id: s.u }); if (!u) throw new Bad(401, '다시 로그인해 주세요.'); throw new Bad(409, '다른 기기에서 저장했어요.', pack(u));
     },
     'POST /pw': async (req, b) => {
       const s = await who(req); limit('p' + s.u, 10, 6e5); if (!okPw(b.pw)) throw new Bad(400, '비밀번호는 8~64자로 해 주세요.');
       const u = await users.findOne({ _id: s.u }); if (!u || typeof b.old !== 'string' || b.old.length > 64 || !await samePw(b.old, u)) throw new Bad(403, '현재 비밀번호가 달라요.');
-      await users.updateOne({ _id: s.u }, { $set: await hashPw(b.pw) }); await sessions.deleteMany({ u: s.u }); return { token: await token(s.u) };
+      await users.updateOne({ _id: s.u }, { $set: await hashPw(b.pw) }); await sessions.deleteMany({ u: s.u }); hub.kick(s.u); return { token: await token(s.u) };
     },
     'POST /logout': async req => { const s = await who(req); await sessions.deleteOne({ _id: s._id }); return { ok: true }; },
     'GET /rank': async () => {
@@ -69,7 +71,7 @@ function makeApp(users, sessions) {
       return { m: rankCache.m, s: rankCache.s };
     }
   };
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     const o = req.headers.origin, h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', Vary: 'Origin', 'X-Content-Type-Options': 'nosniff' };
     if (ORIGINS.includes(o)) Object.assign(h, { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'content-type,authorization', 'Access-Control-Allow-Methods': 'GET,POST', 'Access-Control-Max-Age': '86400' });
     const send = (c, b) => { if (!res.headersSent) { res.writeHead(c, h); res.end(b ? JSON.stringify(b) : undefined); } };
@@ -80,6 +82,8 @@ function makeApp(users, sessions) {
       send(200, await f(req, req.method === 'POST' ? await readBody(req) : {}, ip));
     } catch (e) { if (e instanceof Bad) send(e.code, { error: e.message, ...(e.more || {}) }); else { console.error(e); send(500, { error: '서버에 문제가 생겼어요. 잠시 뒤 다시 해 주세요.' }); } }
   });
+  hub = live(server, { origins: ORIGINS, auth: async t => { const s = typeof t === 'string' && /^[0-9a-f]{64}$/.test(t) && await sessions.findOne({ _id: sha(t) }); if (!s || s.exp < new Date()) return null; const u = await users.findOne({ _id: s.u }); return u && { u: u._id, id: u.id }; } });
+  return server;
 }
 module.exports = { makeApp };
 
